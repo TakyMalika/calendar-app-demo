@@ -1,15 +1,18 @@
 import { useMemo, useState } from 'react'
-import CalendarHeader from './components/CalendarHeader.jsx'
+import TopBar from './components/TopBar.jsx'
+import Sidebar from './components/Sidebar.jsx'
 import MonthGrid from './components/MonthGrid.jsx'
 import EventModal from './components/EventModal.jsx'
 import { useEvents } from './hooks/useEvents.js'
-import { buildMonthGrid } from './utils/date.js'
+import { buildMonthGrid, formatYMD } from './utils/date.js'
 
 const CLOSED_MODAL = { open: false, mode: 'add', event: null, date: null }
 
 export default function App() {
   const today = new Date()
   const [view, setView] = useState({ year: today.getFullYear(), month: today.getMonth() })
+  const [selectedYmd, setSelectedYmd] = useState(formatYMD(today))
+  const [sidebarOpen, setSidebarOpen] = useState(true)
   const [modal, setModal] = useState(CLOSED_MODAL)
 
   const { eventsByDate, addEvent, updateEvent, deleteEvent } = useEvents()
@@ -27,6 +30,14 @@ export default function App() {
   function goToday() {
     const now = new Date()
     setView({ year: now.getFullYear(), month: now.getMonth() })
+    setSelectedYmd(formatYMD(now))
+  }
+
+  // Clicking a day in the mini calendar: highlight it and move the main grid
+  // to its month.
+  function selectDate(cell) {
+    setView({ year: cell.date.getFullYear(), month: cell.date.getMonth() })
+    setSelectedYmd(cell.ymd)
   }
 
   function openAdd(date) {
@@ -56,20 +67,34 @@ export default function App() {
   }
 
   return (
-    <div className="app">
-      <CalendarHeader
+    <div className="gc-app">
+      <TopBar
         year={view.year}
         month={view.month}
         onPrev={() => changeMonth(-1)}
         onNext={() => changeMonth(1)}
         onToday={goToday}
+        onToggleSidebar={() => setSidebarOpen((o) => !o)}
       />
-      <MonthGrid
-        cells={cells}
-        eventsByDate={eventsByDate}
-        onAddEvent={openAdd}
-        onEditEvent={openEdit}
-      />
+      <div className={`gc-body${sidebarOpen ? '' : ' gc-body--collapsed'}`}>
+        <Sidebar
+          year={view.year}
+          month={view.month}
+          selectedYmd={selectedYmd}
+          onSelectDate={selectDate}
+          onPrev={() => changeMonth(-1)}
+          onNext={() => changeMonth(1)}
+          onCreate={() => openAdd(selectedYmd)}
+        />
+        <main className="gc-main">
+          <MonthGrid
+            cells={cells}
+            eventsByDate={eventsByDate}
+            onAddEvent={openAdd}
+            onEditEvent={openEdit}
+          />
+        </main>
+      </div>
       {modal.open && (
         <EventModal
           mode={modal.mode}
