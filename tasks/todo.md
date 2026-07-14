@@ -71,3 +71,24 @@ beyond React itself. Summary of what was created:
   mobile breakpoint at 640px.
 
 All changes are additive to an empty project — no rewrites. Kept minimal and dependency-light.
+
+---
+
+# Deploy to Netlify
+
+## Plan (Git-connected / CI deploy)
+
+- [ ] 1. Verify a clean production build (`npm run build` → outputs to `dist/`)
+- [ ] 2. Add `netlify.toml` (build command, publish dir = `dist`, SPA redirect fallback)
+- [ ] 3. Commit config + push `main` to GitHub (remote already set)
+- [ ] 4. Connect the repo in the Netlify dashboard — **user does this** in browser
+      (Netlify auto-detects Vite; auto-deploys on every push)
+
+## Notes
+- Vite + React SPA, no backend/env vars needed.
+- Remote already exists: github.com/TakyMalika/calendar-app-demo
+- `dist/` and `node_modules/` are gitignored — Netlify builds from source in CI.
+- Step 4 is a browser step in your Netlify account; I'll give exact settings.
+
+## Review
+_(filled in after completion)_
