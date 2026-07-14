@@ -67,7 +67,7 @@ export default function App() {
   }
 
   return (
-    <div className="gc-app">
+    <div className="flex h-full flex-col">
       <TopBar
         year={view.year}
         month={view.month}
@@ -76,8 +76,9 @@ export default function App() {
         onToday={goToday}
         onToggleSidebar={() => setSidebarOpen((o) => !o)}
       />
-      <div className={`gc-body${sidebarOpen ? '' : ' gc-body--collapsed'}`}>
+      <div className="flex min-h-0 flex-1">
         <Sidebar
+          open={sidebarOpen}
           year={view.year}
           month={view.month}
           selectedYmd={selectedYmd}
@@ -86,7 +87,7 @@ export default function App() {
           onNext={() => changeMonth(1)}
           onCreate={() => openAdd(selectedYmd)}
         />
-        <main className="gc-main">
+        <main className="min-w-0 flex-1 overflow-auto">
           <MonthGrid
             cells={cells}
             eventsByDate={eventsByDate}

@@ -74,13 +74,58 @@ All changes are additive to an empty project — no rewrites. Kept minimal and d
 
 ---
 
+# Migrate styling to Tailwind CSS v4
+
+Latest Tailwind (v4) uses the `@tailwindcss/vite` plugin — no `tailwind.config.js`,
+no PostCSS. Tokens live in a `@theme {}` block; existing CSS vars map cleanly to it.
+
+## Plan
+
+### Setup
+- [x] 1. `npm install tailwindcss @tailwindcss/vite`
+- [x] 2. Add `tailwindcss()` plugin to `vite.config.js`
+- [x] 3. Replace `styles.css` body with `@import "tailwindcss";` + a `@theme {}`
+      block mapping the `--gc-*` tokens to Tailwind color tokens
+
+### Component conversion (Full conversion — user approved)
+- [x] 4. Convert all components to utility classes, deleting the old CSS:
+      TopBar, Sidebar, MiniCalendar, MonthGrid, DayCell, EventChip, EventModal, App
+- [x] 5. Verify: `npm run build` clean; dev HMR applied with no errors
+- [x] 6. Review section (below)
+
+## Review
+
+Migrated the calendar app's styling from a hand-written stylesheet to
+**Tailwind CSS v4** (latest, per Context7 docs) with no visual change intended.
+
+- **Build setup:** installed `tailwindcss` + `@tailwindcss/vite`; added the
+  `tailwindcss()` plugin to `vite.config.js`. No `tailwind.config.js` or PostCSS
+  needed — v4's Vite plugin handles everything.
+- **`src/styles.css`:** replaced the ~600 lines of `.gc-*` rules with
+  `@import "tailwindcss";` plus a `@theme {}` block. The old `--gc-*` CSS
+  variables became Tailwind color tokens (e.g. `--color-gc-blue`), so they're now
+  usable as utilities like `bg-gc-blue`, `text-gc-muted`, `border-gc-border`. Kept
+  a small base block for `html/body/#root` sizing and the body font.
+- **All 8 components** converted to utility classes: TopBar, Sidebar,
+  MiniCalendar, MonthGrid, DayCell, EventChip, EventModal, and the App shell.
+  Repeated primitives (icon button, nav button, form input, action button) are
+  small shared class-string consts to avoid duplication.
+- **Two behavioral notes:**
+  - The sidebar collapse used a parent descendant selector
+    (`.gc-body--collapsed .sidebar`). That's now a plain `open` prop passed from
+    `App` to `Sidebar`, which is more idiomatic in React/Tailwind.
+  - The grid's "no right border on every 7th cell" uses the Tailwind arbitrary
+    variant `[&:nth-child(7n)]:border-r-0`.
+- **Verified:** `npm run build` succeeds (CSS 14.6 kB / 3.9 kB gzip); dev server
+  HMR applied all changes with no errors.
+
 # Deploy to Netlify
 
 ## Plan (Git-connected / CI deploy)
 
-- [ ] 1. Verify a clean production build (`npm run build` → outputs to `dist/`)
-- [ ] 2. Add `netlify.toml` (build command, publish dir = `dist`, SPA redirect fallback)
-- [ ] 3. Commit config + push `main` to GitHub (remote already set)
+- [x] 1. Verify a clean production build (`npm run build` → outputs to `dist/`)
+- [x] 2. Add `netlify.toml` (build command, publish dir = `dist`, SPA redirect fallback)
+- [x] 3. Commit config + push `main` to GitHub (remote already set)
 - [ ] 4. Connect the repo in the Netlify dashboard — **user does this** in browser
       (Netlify auto-detects Vite; auto-deploys on every push)
 
@@ -91,4 +136,13 @@ All changes are additive to an empty project — no rewrites. Kept minimal and d
 - Step 4 is a browser step in your Netlify account; I'll give exact settings.
 
 ## Review
-_(filled in after completion)_
+
+Prepared the repo for Netlify Git-connected CI deploys:
+- Verified `npm run build` produces a clean `dist/` (Vite, ~49 kB gzip JS).
+- Added `netlify.toml`: build = `npm run build`, publish = `dist`, plus an SPA
+  redirect (`/* → /index.html` 200) so client routes resolve.
+- Committed and pushed to `origin/main`.
+
+Remaining (user, in browser): connect the GitHub repo in the Netlify dashboard.
+Netlify reads `netlify.toml`, so no manual build settings are needed. Every push
+to `main` then auto-deploys.

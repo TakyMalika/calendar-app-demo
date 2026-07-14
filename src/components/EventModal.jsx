@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react'
 import { CATEGORIES, DEFAULT_CATEGORY } from '../constants.js'
 import { validateEvent } from '../utils/validation.js'
 
+// Shared styling for the form inputs and the action buttons.
+const fieldInput =
+  'w-full rounded-lg border border-gc-border bg-white px-2.5 py-2.5 text-[0.95rem] text-gc-text focus:outline-2 focus:outline-gc-blue focus:[outline-offset:-1px]'
+const btn =
+  'rounded-lg border border-gc-border bg-white px-[18px] py-2.5 text-[0.9rem] text-gc-text cursor-pointer hover:bg-gc-hover'
+
 // Add/edit event form shown in a modal overlay.
 // - mode 'add':  `initialDate` prefills the date field.
 // - mode 'edit': `event` prefills all fields and a Delete button appears.
@@ -40,65 +46,97 @@ export default function EventModal({
   }
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div
+      className="fixed inset-0 z-20 flex items-center justify-center bg-[rgba(32,33,36,0.4)] p-4"
+      onClick={onClose}
+    >
       <div
-        className="modal"
+        className="w-full max-w-[400px] rounded-xl bg-white p-5 shadow-[0_12px_40px_rgba(0,0,0,0.28)]"
         role="dialog"
         aria-modal="true"
         aria-label={mode === 'edit' ? 'Edit event' : 'Add event'}
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="modal-title">{mode === 'edit' ? 'Edit event' : 'Add event'}</h2>
+        <h2 className="m-0 mb-4 text-xl font-normal text-gc-strong">
+          {mode === 'edit' ? 'Edit event' : 'Add event'}
+        </h2>
         <form onSubmit={handleSubmit} noValidate>
-          <label className="field">
-            <span className="field-label">Title</span>
+          <label className="mb-3.5 block">
+            <span className="mb-1 block text-[0.8rem] font-medium text-gc-muted">
+              Title
+            </span>
             <input
               type="text"
+              className={fieldInput}
               value={title}
               autoFocus
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Event title"
             />
-            {errors.title && <span className="field-error">{errors.title}</span>}
+            {errors.title && (
+              <span className="mt-1 block text-[0.8rem] text-gc-danger">
+                {errors.title}
+              </span>
+            )}
           </label>
 
-          <label className="field">
-            <span className="field-label">Date</span>
+          <label className="mb-3.5 block">
+            <span className="mb-1 block text-[0.8rem] font-medium text-gc-muted">
+              Date
+            </span>
             <input
               type="date"
+              className={fieldInput}
               value={date}
               onChange={(e) => setDate(e.target.value)}
             />
-            {errors.date && <span className="field-error">{errors.date}</span>}
+            {errors.date && (
+              <span className="mt-1 block text-[0.8rem] text-gc-danger">
+                {errors.date}
+              </span>
+            )}
           </label>
 
-          <label className="field">
-            <span className="field-label">Category</span>
-            <select value={color} onChange={(e) => setColor(e.target.value)}>
+          <label className="mb-3.5 block">
+            <span className="mb-1 block text-[0.8rem] font-medium text-gc-muted">
+              Category
+            </span>
+            <select
+              className={fieldInput}
+              value={color}
+              onChange={(e) => setColor(e.target.value)}
+            >
               {CATEGORIES.map((c) => (
                 <option key={c.value} value={c.value}>
                   {c.label}
                 </option>
               ))}
             </select>
-            {errors.color && <span className="field-error">{errors.color}</span>}
+            {errors.color && (
+              <span className="mt-1 block text-[0.8rem] text-gc-danger">
+                {errors.color}
+              </span>
+            )}
           </label>
 
-          <div className="modal-actions">
+          <div className="mt-5 flex items-center justify-between gap-2">
             {mode === 'edit' && (
               <button
                 type="button"
-                className="btn btn--danger"
+                className={`${btn} text-gc-danger hover:bg-[#fce8e6]`}
                 onClick={() => onDelete(event.id)}
               >
                 Delete
               </button>
             )}
-            <div className="modal-actions-right">
-              <button type="button" className="btn" onClick={onClose}>
+            <div className="ml-auto flex gap-2">
+              <button type="button" className={btn} onClick={onClose}>
                 Cancel
               </button>
-              <button type="submit" className="btn btn--primary">
+              <button
+                type="submit"
+                className={`${btn} border-gc-blue bg-gc-blue text-white hover:bg-gc-blue-dark`}
+              >
                 Save
               </button>
             </div>
